@@ -90,8 +90,8 @@ export function TopNavbar() {
                   cn(
                     "inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold transition-colors",
                     isActive
-                      ? "bg-emeraldBrand-50 text-emeraldBrand-700"
-                      : "text-slate-600 hover:bg-slate-100 hover:text-royal-700"
+                      ? "bg-emeraldBrand-50 text-emeraldBrand-700 border border-emeraldBrand-200/70"
+                      : "text-slate-700 hover:bg-slate-100 hover:text-royal-800"
                   )
                 }
               >

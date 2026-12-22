@@ -11,9 +11,9 @@
   body {
     font-family: "Inter", "Poppins", system-ui, -apple-system, sans-serif;
     background:
-      radial-gradient(circle at 0% 0%, rgba(219, 234, 254, 0.48), transparent 36%),
-      radial-gradient(circle at 100% 0%, rgba(209, 250, 229, 0.42), transparent 34%),
-      #faf9f6;
+      radial-gradient(circle at 0% 0%, rgba(219, 234, 254, 0.35), transparent 36%),
+      radial-gradient(circle at 100% 0%, rgba(209, 250, 229, 0.32), transparent 34%),
+      #F4F7FA;
     min-height: 100vh;
   }
 

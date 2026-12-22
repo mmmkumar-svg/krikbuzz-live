@@ -36,7 +36,7 @@ export function DesktopSidebar() {
   return (
     <aside
       aria-label="Sidebar navigation"
-      className="sticky top-16 hidden h-[calc(100vh-4rem)] w-60 shrink-0 flex-col justify-between border-r border-slate-200/80 bg-white/75 p-4 lg:flex"
+      className="sticky top-16 hidden h-[calc(100vh-4rem)] w-60 shrink-0 flex-col justify-between border-r border-slate-200/80 bg-white p-4 lg:flex"
     >
       <div className="space-y-1">
         <p className="px-3 pb-2 pt-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
