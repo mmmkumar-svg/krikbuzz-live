@@ -10,13 +10,43 @@ import { api } from "../controller/apiController";
 import { Button } from "./Button";
 import { Input } from "./Primitives";
 
+const DISPOSABLE_DOMAINS = new Set([
+  "mailinator.com", "tempmail.com", "temp-mail.org", "10minutemail.com",
+  "guerrillamail.com", "yopmail.com", "throwawaymail.com", "fakeinbox.com",
+  "trashmail.com", "example.com", "test.com", "fake.com", "asdf.com", "invalid.com",
+]);
+
+const emailSchema = z
+  .string()
+  .trim()
+  .email("Enter a valid email address (e.g. name@gmail.com)")
+  .refine((val) => !val.includes(".."), "Email address format is invalid")
+  .refine((val) => {
+    const domain = val.split("@")[1]?.toLowerCase() || "";
+    return !DISPOSABLE_DOMAINS.has(domain);
+  }, "Temporary or fake email domains are not allowed");
+
 const loginSchema = z.object({
-  email: z.string().email("Enter a valid email address"),
+  email: emailSchema,
   password: z.string().min(6, "Password must be at least 6 characters"),
 });
 
-const signupSchema = loginSchema.extend({
-  name: z.string().min(2, "Name must be at least 2 characters").max(60),
+const signupSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, "Name must be at least 2 characters")
+    .max(60)
+    .refine((v) => /[A-Za-z]/.test(v), "Name must contain letters"),
+  email: emailSchema,
+  password: z
+    .string()
+    .min(6, "Password must be at least 6 characters")
+    .refine((v) => /[A-Za-z]/.test(v) && /\d/.test(v), "Password must contain at least one letter and one number")
+    .refine(
+      (v) => !["123456", "12345678", "password", "password1", "qwerty123", "admin123"].includes(v.toLowerCase()),
+      "Choose a stronger password"
+    ),
 });
 
 export function AuthModal() {
