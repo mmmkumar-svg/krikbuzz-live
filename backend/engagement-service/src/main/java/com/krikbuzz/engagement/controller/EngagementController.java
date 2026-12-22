@@ -9,10 +9,9 @@ import com.krikbuzz.common.error.ApiException;
 import com.krikbuzz.common.model.ChatMessageDto;
 import com.krikbuzz.common.model.UserProfile;
 import com.krikbuzz.common.security.JwtUtil;
+import com.krikbuzz.engagement.dto.ChatRequest;
+import com.krikbuzz.engagement.dto.PredictionRequest;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 import org.bson.Document;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.data.domain.Sort;
@@ -328,24 +327,5 @@ public class EngagementController {
                 .orElseThrow(() -> new ApiException(401, "UNAUTHORIZED", "Valid Bearer token required"));
     }
 
-    @ExceptionHandler(ApiException.class)
-    public ResponseEntity<Map<String, Object>> handleApi(ApiException ex) {
-        return ResponseEntity.status(ex.getStatus()).body(Map.of(
-                "error", ex.getCode(),
-                "message", ex.getMessage(),
-                "details", ex.getDetails()
-        ));
-    }
-
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Map<String, Object>> handleValidation(MethodArgumentNotValidException ex) {
-        String msg = ex.getBindingResult().getFieldErrors().stream()
-                .map(fe -> fe.getField() + ": " + fe.getDefaultMessage())
-                .findFirst().orElse("Invalid request");
-        return ResponseEntity.badRequest().body(Map.of("error", "VALIDATION_ERROR", "message", msg));
-    }
-
-    public record PredictionRequest(@Min(1) int innings, @Min(1) int over, @NotBlank String bucket) {}
-    public record ChatRequest(@NotBlank @Size(max = 400) String text) {}
     private record ModerationOutcome(boolean allowed, String category, String reason, String provider) {}
 }

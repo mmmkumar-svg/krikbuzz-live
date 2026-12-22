@@ -1,5 +1,6 @@
 package com.krikbuzz.ai.controller;
 
+import com.krikbuzz.ai.dto.AskRequest;
 import com.krikbuzz.ai.service.AskMatchService;
 import com.krikbuzz.ai.service.CommentaryService;
 import com.krikbuzz.ai.service.InningsSummaryService;
@@ -89,22 +90,4 @@ public class AiController {
         InningsAiSummary summary = inningsSummaryService.generateAndSave(matchId, roundNumber, innings);
         return summary != null ? ResponseEntity.ok(summary) : ResponseEntity.noContent().build();
     }
-
-    @ExceptionHandler(ApiException.class)
-    public ResponseEntity<Map<String, Object>> handleApi(ApiException ex) {
-        return ResponseEntity.status(ex.getStatus()).body(Map.of(
-                "error", ex.getCode(),
-                "message", ex.getMessage()
-        ));
-    }
-
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Map<String, Object>> handleValidation(MethodArgumentNotValidException ex) {
-        return ResponseEntity.badRequest().body(Map.of(
-                "error", "VALIDATION_ERROR",
-                "message", "Question must be between 1 and 400 characters"
-        ));
-    }
-
-    public record AskRequest(@NotBlank @Size(max = 400) String question) {}
 }

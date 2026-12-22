@@ -1,6 +1,7 @@
 package com.krikbuzz.match.controller;
 
 import com.krikbuzz.common.error.ApiException;
+import com.krikbuzz.match.dto.SimulateRequest;
 import com.krikbuzz.match.model.PushSubscriptionDocument;
 import com.krikbuzz.match.service.BallEngineService;
 import com.krikbuzz.common.model.BallEvent;
@@ -163,15 +164,6 @@ public class MatchController {
         return Map.of("subscribed", true, "matchId", id, "subscriptionId", hash);
     }
 
-    @ExceptionHandler(ApiException.class)
-    public ResponseEntity<Map<String, Object>> handleApi(ApiException ex) {
-        return ResponseEntity.status(ex.getStatus()).body(Map.of(
-                "error", ex.getCode(),
-                "message", ex.getMessage(),
-                "details", ex.getDetails()
-        ));
-    }
-
     private String sha256(String s) {
         try {
             MessageDigest md = MessageDigest.getInstance("SHA-256");
@@ -180,6 +172,4 @@ public class MatchController {
             return Integer.toHexString(s.hashCode());
         }
     }
-
-    public record SimulateRequest(String outcome) {}
 }
