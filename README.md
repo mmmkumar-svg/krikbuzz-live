@@ -1,0 +1,72 @@
+# Krikbuzz Live — Real-Time AI Cricket Match Centre
+
+Full-stack cricket match centre organized strictly into **`backend/`** (Spring Boot microservices + MongoDB + Redis Pub/Sub + WebSockets) and **`frontend/`** (React Vite `.jsx` + Tailwind CSS + Redux Toolkit + Axios).
+
+## Project Structure
+
+```text
+Krikbuzz Live/
+├── backend/
+│   ├── pom.xml
+│   ├── common-lib/          (Shared models, ScorecardCalculator, PredictionScorer, JwtUtil, NumericFactVerifier)
+│   ├── api-gateway/         (controller, filter)
+│   ├── auth-service/        (controller, service, model, repository, dto, config, exception)
+│   ├── match-service/       (controller, service, scheduler, model, dto, config, exception)
+│   ├── engagement-service/  (controller, service, model, dto, config, exception)
+│   ├── ai-service/          (controller, service, model, dto, exception)
+│   └── realtime-hub/        (controller, websocket, service, config)
+└── frontend/
+    ├── public/              (manifest.webmanifest, sw.js, icon.svg)
+    └── src/
+        ├── controller/      (axiosClient.js, apiController.js, socketController.js, pwaController.js, helpers.js)
+        ├── context/         (store.js, authSlice.js, matchSlice.js, predictionsSlice.js, chatSlice.js, askSlice.js, uiSlice.js, AppContext.jsx)
+        ├── component/       (Flat reusable UI, layout, and match components — no nested folders)
+        ├── pages/           (HomePage, LiveMatchPage, ScorecardPage, PredictionsPage, LeaderboardPage, ChatPage, AskMatchPage, ProfilePage)
+        ├── App.jsx
+        ├── main.jsx
+        └── index.css
+```
+
+## Quick Start
+
+### Option 1: Docker Compose (MongoDB + Redis + 2 WS Hubs + Frontend)
+```bash
+cp .env.example .env
+docker compose up --build
+```
+- Frontend: http://localhost:3000
+- API Gateway: http://localhost:8080/api/health
+
+### Option 2: Run Locally
+```bash
+# Build all backend microservices & run unit tests
+mvn -f backend/pom.xml package
+
+# Start MongoDB (27017), optional Redis (6379), then start each JAR:
+# auth-service (8081), ai-service (8084), match-service (8082),
+# engagement-service (8083), realtime-hub (8085), api-gateway (8080)
+
+# Start frontend dev server
+cd frontend
+npm install
+npm run dev
+```
+- Frontend: http://localhost:5173 (proxies `/api` and `/ws` to `:8080`)
+- Default seeded admin: `admin@krikbuzz.live` / `Admin@Krikbuzz2026!`
+
+## Required API Contract
+| Endpoint | Auth | Response |
+|---|---|---|
+| `GET /api/health` | Public | `{ "status": "ok" }` |
+| `POST /api/auth/signup` | Public | `{ "token", "user" }` (always `fan` role) |
+| `POST /api/auth/login` | Public | `{ "token", "user" }` |
+| `GET /api/matches` | Public | `{ "matches": [...] }` including live `demo` |
+| `GET /api/matches/:id/balls?since=<seq>` | Public | `{ "balls": [...] }` strictly after `seq` |
+| `WS /ws?matchId=<id>&since=<seq>` | Public | JSON `"type": "ball"` with increasing `"seq"` |
+| `POST /api/matches/:id/predictions` | Bearer | `{ innings, over, bucket: "0-5"|"6-10"|"11+" }` |
+| `GET /api/matches/:id/leaderboard` | Public | Ranked leaderboard |
+| `POST /api/matches/:id/chat` | Bearer | `429` over 5/10s, `422` on abusive message |
+| `POST /api/matches/:id/ask` | Public | `{ "answer", "grounded", "refused", "verified" }` |
+| `POST /api/matches/:id/simulate` | Admin | `401` anon, `403` fan, `201` admin |
+
+For deep-dive engineering walkthrough notes (reconnect replay, anti-hallucination guardrails, and 100k-fan bottlenecks), see [ARCHITECTURE.md](./ARCHITECTURE.md).

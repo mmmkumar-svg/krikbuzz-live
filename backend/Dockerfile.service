@@ -1,0 +1,16 @@
+FROM maven:3.9.9-eclipse-temurin-17 AS build
+ARG MODULE
+WORKDIR /src
+COPY backend/pom.xml ./pom.xml
+COPY backend/common-lib ./common-lib
+COPY backend/${MODULE} ./${MODULE}
+# Build only parent + common-lib + target module
+RUN sed -i "/<module>/ { /common-lib/! { /${MODULE}/!d } }" pom.xml && \
+    mvn -B package -DskipTests -pl common-lib,${MODULE} -am
+
+FROM eclipse-temurin:17-jre-alpine
+ARG MODULE
+WORKDIR /app
+COPY --from=build /src/${MODULE}/target/${MODULE}-1.0.0.jar /app/app.jar
+EXPOSE 8080 8081 8082 8083 8084 8085 8086
+ENTRYPOINT ["java", "-XX:+UseG1GC", "-XX:MaxRAMPercentage=75.0", "-jar", "/app/app.jar"]

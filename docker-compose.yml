@@ -1,0 +1,185 @@
+services:
+  mongo:
+    image: mongo:7.0
+    container_name: krikbuzz-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: krikbuzz-redis
+    command: ["redis-server", "--appendonly", "no", "--save", ""]
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  auth-service:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.service
+      args:
+        MODULE: auth-service
+    environment:
+      PORT: 8081
+      MONGODB_URI: mongodb://mongo:27017/krikbuzz
+      JWT_SECRET: ${JWT_SECRET:-krikbuzz-live-super-secret-hs256-key-change-me-in-production-2026}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@krikbuzz.live}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin@Krikbuzz2026!}
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  ai-service:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.service
+      args:
+        MODULE: ai-service
+    environment:
+      PORT: 8084
+      MONGODB_URI: mongodb://mongo:27017/krikbuzz
+      LLM_PROVIDER: ${LLM_PROVIDER:-auto}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  match-service:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.service
+      args:
+        MODULE: match-service
+    environment:
+      PORT: 8082
+      MONGODB_URI: mongodb://mongo:27017/krikbuzz
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_ENABLED: "true"
+      JWT_SECRET: ${JWT_SECRET:-krikbuzz-live-super-secret-hs256-key-change-me-in-production-2026}
+      AI_SERVICE_URL: http://ai-service:8084
+      SIMULATOR_ENABLED: "true"
+      SIMULATOR_INTERVAL_MS: ${SIMULATOR_INTERVAL_MS:-2500}
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      ai-service:
+        condition: service_started
+
+  engagement-service:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.service
+      args:
+        MODULE: engagement-service
+    environment:
+      PORT: 8083
+      MONGODB_URI: mongodb://mongo:27017/krikbuzz
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_ENABLED: "true"
+      JWT_SECRET: ${JWT_SECRET:-krikbuzz-live-super-secret-hs256-key-change-me-in-production-2026}
+      AI_SERVICE_URL: http://ai-service:8084
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      ai-service:
+        condition: service_started
+
+  # G1: TWO horizontally scaled WebSocket hub instances subscribed to Redis Pub/Sub!
+  realtime-hub-1:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.service
+      args:
+        MODULE: realtime-hub
+    environment:
+      PORT: 8085
+      INSTANCE_ID: hub-1
+      MONGODB_URI: mongodb://mongo:27017/krikbuzz
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_ENABLED: "true"
+    ports:
+      - "8085:8085"
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  realtime-hub-2:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.service
+      args:
+        MODULE: realtime-hub
+    environment:
+      PORT: 8086
+      INSTANCE_ID: hub-2
+      MONGODB_URI: mongodb://mongo:27017/krikbuzz
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_ENABLED: "true"
+    ports:
+      - "8086:8086"
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.service
+      args:
+        MODULE: api-gateway
+    environment:
+      PORT: 8080
+      JWT_SECRET: ${JWT_SECRET:-krikbuzz-live-super-secret-hs256-key-change-me-in-production-2026}
+      AUTH_SERVICE_URL: http://auth-service:8081
+      MATCH_SERVICE_URL: http://match-service:8082
+      ENGAGEMENT_SERVICE_URL: http://engagement-service:8083
+      AI_SERVICE_URL: http://ai-service:8084
+      REALTIME_HUB_HTTP_URL: http://realtime-hub-1:8085
+      REALTIME_HUB_WS_URL: ws://realtime-hub-1:8085
+    ports:
+      - "8080:8080"
+    depends_on:
+      - auth-service
+      - match-service
+      - engagement-service
+      - ai-service
+      - realtime-hub-1
+
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "3000:80"
+    depends_on:
+      - api-gateway
+      - realtime-hub-1
+      - realtime-hub-2
+
+volumes:
+  mongo_data:

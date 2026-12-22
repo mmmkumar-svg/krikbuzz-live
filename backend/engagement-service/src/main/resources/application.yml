@@ -1,0 +1,29 @@
+server:
+  port: ${PORT:8083}
+
+spring:
+  application:
+    name: engagement-service
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27017/krikbuzz}
+      auto-index-creation: true
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 2s
+
+krikbuzz:
+  jwt:
+    secret: ${JWT_SECRET:krikbuzz-live-super-secret-hs256-key-change-me-in-production-2026}
+    expiry-minutes: ${JWT_EXPIRY_MINUTES:1440}
+  redis:
+    enabled: ${REDIS_ENABLED:true}
+  services:
+    ai: ${AI_SERVICE_URL:http://localhost:8084}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

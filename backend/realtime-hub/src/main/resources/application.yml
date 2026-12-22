@@ -1,0 +1,24 @@
+server:
+  port: ${PORT:8085}
+
+spring:
+  application:
+    name: realtime-hub
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27017/krikbuzz}
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 2s
+
+krikbuzz:
+  instance-id: ${INSTANCE_ID:hub-1}
+  redis:
+    enabled: ${REDIS_ENABLED:true}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

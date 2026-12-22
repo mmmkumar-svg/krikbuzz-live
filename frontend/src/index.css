@@ -1,0 +1,46 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #faf9f6;
+  }
+
+  body {
+    font-family: "Inter", "Poppins", system-ui, -apple-system, sans-serif;
+    background:
+      radial-gradient(circle at 0% 0%, rgba(219, 234, 254, 0.48), transparent 36%),
+      radial-gradient(circle at 100% 0%, rgba(209, 250, 229, 0.42), transparent 34%),
+      #faf9f6;
+    min-height: 100vh;
+  }
+
+  :focus-visible {
+    outline: 2px solid #059669;
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
