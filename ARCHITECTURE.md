@@ -55,6 +55,22 @@ flowchart LR
 
 ---
 
+## 1A. MongoDB Data Model & Indexes
+
+| Collection | Key Fields | Indexes & Invariants |
+|---|---|---|
+| `users` | `_id`, `email`, `name`, `passwordHash` (BCrypt), `role` (`FAN`/`ADMIN`), `resetToken`, `resetTokenExpiresAt` | Unique `{ email: 1 }` |
+| `matches` | `_id` (`demo`, `ipl-demo`, etc.), `title`, `series`, `venue`, `status`, `roundNumber`, `teamA`, `teamB`, `lastSeq` | Primary key `_id` |
+| `match_counters` | `_id` (`matchId` or `chat:<matchId>`), `lastSeq` | Atomic `findAndModify` `$inc: { lastSeq: 1 }` |
+| `balls` | `seq`, `matchId`, `roundNumber`, `innings`, `over`, `ballInOver`, `runs`, `extraRuns`, `extraType`, `legal`, `wicket`, `batter`, `bowler`, `commentary`, `scoreAfter`, `oversAfter` | Unique `{ matchId: 1, seq: 1 }`; query `{ matchId: 1, roundNumber: 1, seq: 1 }` |
+| `predictions` | `matchId`, `roundNumber`, `innings`, `over`, `userId`, `bucket` (`0-5`/`6-10`/`11+`), `status` (`PENDING`/`SCORED`), `pointsAwarded`, `outcome` | Unique `{ matchId: 1, roundNumber: 1, innings: 1, over: 1, userId: 1 }` |
+| `leaderboard_entries` | `_id` (`matchId:userId`), `matchId`, `userId`, `name`, `points`, `exactHits`, `adjacentHits`, `streak` | `{ matchId: 1, points: -1, exactHits: -1, updatedAt: 1 }` |
+| `chat_messages` | `chatSeq`, `matchId`, `userId`, `userName`, `userRole`, `text`, `moderationProvider`, `ts` | `{ matchId: 1, chatSeq: 1 }` |
+| `innings_summaries` | `matchId`, `roundNumber`, `innings`, `headline`, `highlights` (3 items), `verified` | Primary key `_id` |
+| `audit_logs` / `moderation_audit` | `action`, `matchId`, `adminId`/`userId`, `category`, `reason`, `ts` | Chronological audit trail |
+
+---
+
 ## 2. Walkthrough Question #1: How Does a Reconnecting Fan Get Missed Balls Without Gaps or Duplicates?
 
 Naïve implementations fail in two classic race-condition ways:

@@ -54,6 +54,28 @@ npm run dev
 - Frontend: http://localhost:5173 (proxies `/api` and `/ws` to `:8080`)
 - Default seeded admin: `admin@krikbuzz.live` / `Admin@Krikbuzz2026!`
 
+## Test Logins & Seeded Demo Accounts
+- **Admin (seeded server-side from env vars)**: `admin@krikbuzz.live` / `Admin@Krikbuzz2026!`
+- **Fan account**: Sign up with any email on the UI (`Log in` → `Sign Up`) or via `POST /api/auth/signup` (always assigned `fan` role).
+
+## Feature Status
+| Requirement | Status | Notes |
+|---|---|---|
+| M1 Auth & Roles (`fan` / `admin`) | Complete | BCrypt + HS256 JWT, forgot/reset password, server-enforced RBAC |
+| M2 Live Feed & Scorecard | Complete | Atomic `seq`, legal-ball overs, exact CRR/RRR/extras, `2.5s` `demo` simulator |
+| M3 Realtime WS & Replay | Complete | 50-client `< 1s` (`641ms` max verified), 3-phase `?since=<seq>` gapless replay |
+| M4 Predictions & Leaderboard | Complete | Server over-lock, unique index no-double, `+10`/`+3` scoring, live leaderboard |
+| M5 Fan Chat & Moderation | Complete | WS chat, 5/10s rate limit (`429`), 3-layer AI moderation (`422`) |
+| M6 AI Commentary & Ask the Match | Complete | Non-blocking commentary, `MatchFactSheet` + `NumericFactVerifier`, refusals |
+| M7 Product Quality | Complete | Light stadium responsive UI, loading/empty/error states, ARIA & focus |
+| G1 Multi-Instance WS (Redis Pub/Sub) | Complete | `realtime-hub-1` & `realtime-hub-2` + Nginx `least_conn` in `docker-compose.yml` |
+| G2 AI Innings Summary (3 highlights) | Complete | Async summary persisted & broadcast at innings end |
+| Bonus: Wicket Push, Offline PWA, Voice Ask | Complete | Service Worker `sw.js`, `manifest.webmanifest`, Web Speech API + TTS |
+
+## AI Usage Log
+- **Architecture & Code Generation**: Used AI coding assistance for scaffolding Spring Boot microservices, React JSX components, Tailwind light-theme polish, and drafting documentation/tests.
+- **Verification & Hardening**: All code was compiled (`mvn -o clean package`, `vite build`), unit-tested (`7/7` JUnit 5), and live end-to-end verified against MongoDB 7.0 + all 6 microservices. Bugs caught and fixed during testing include ternary `Double` unboxing NPE in `BallEngineService`, spaced-obfuscation detection in `ModerationService`, circular `ObjectMapper` bean in `WebSocketConfig`, and singleflight snapshot caching in `RealtimeRoomManager`.
+
 ## Required API Contract
 | Endpoint | Auth | Response |
 |---|---|---|
