@@ -14,9 +14,12 @@ export function createLiveSocket({ matchId, getLastSeq, onEvent, onStatusChange 
   let pingTimer = null;
 
   const buildUrl = () => {
-    const customBase = import.meta.env.VITE_WS_BASE_URL;
+    const customWs = import.meta.env.VITE_WS_BASE_URL;
+    const apiBase = import.meta.env.VITE_API_BASE_URL;
     const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-    const base = customBase || `${protocol}//${window.location.host}`;
+    const base =
+      customWs ||
+      (apiBase ? apiBase.replace(/^http/i, "ws").replace(/\/+$/, "") : `${protocol}//${window.location.host}`);
     const lastSeq = getLastSeq();
     const params = new URLSearchParams({ matchId });
     if (typeof lastSeq === "number" && lastSeq > 0) {

@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "../context/AppContext";
 import { setActiveMatchId } from "../context/matchSlice";
-import { PageHeaderBanner } from "../component/PageHeaderBanner";
 import { ScoreboardHero } from "../component/ScoreboardHero";
 import { ChaseProgressCard } from "../component/ChaseProgressCard";
 import { BallFeed } from "../component/BallFeed";
@@ -81,21 +80,15 @@ export function LiveMatchPage({ onReconnect }) {
 
   return (
     <div className="space-y-5">
-      <PageHeaderBanner
-        icon={Radio}
-        title={activeMatch?.title || "Live Match Centre"}
-        subtitle={`${activeMatch?.series || "Live Coverage"} · ${activeMatch?.venue || ""}`}
-      />
-
       <AdminSimulatorBar matchId={id} />
 
       <ScoreboardHero match={activeMatch} scoreboard={scoreboard} onReconnect={onReconnect} />
 
-      {/* Live Match Centre Navigation Pills */}
+      {/* Live Match Centre Navigation Tabs */}
       <div
         role="tablist"
         aria-label="Live Match Centre sections"
-        className="flex flex-wrap items-center gap-2"
+        className="flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-slate-200/80 bg-white p-1.5 shadow-card scrollbar-thin"
       >
         {TABS.map((t) => {
           const Icon = t.icon;
@@ -107,10 +100,10 @@ export function LiveMatchPage({ onReconnect }) {
               aria-selected={active}
               type="button"
               onClick={() => setActiveTab(t.id)}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold transition-all ${
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all ${
                 active
                   ? "bg-emeraldBrand-600 text-white shadow-sm"
-                  : "border border-slate-200 bg-white text-slate-700 hover:border-emeraldBrand-500 hover:text-royal-800"
+                  : "text-slate-600 hover:bg-slate-100 hover:text-royal-800"
               }`}
             >
               <Icon className="h-3.5 w-3.5" />

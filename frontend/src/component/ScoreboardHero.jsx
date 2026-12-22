@@ -15,8 +15,14 @@ export function ScoreboardHero({ match, scoreboard, onReconnect }) {
   const secondInnings = scoreboard.innings === 2;
 
   return (
-    <Card className="relative overflow-hidden border-slate-200/90 bg-white shadow-card">
-      <div className="p-5 sm:p-6">
+    <Card className="relative overflow-hidden border-slate-200/90 bg-white shadow-hero">
+      {/* Subtle stadium light gradient band */}
+      <div
+        aria-hidden="true"
+        className="h-1.5 w-full bg-gradient-to-r from-royal-700 via-emeraldBrand-500 to-orange-500"
+      />
+
+      <div className="p-5 sm:p-7">
         {/* Top metadata row */}
         <div className="flex flex-wrap items-center justify-between gap-2 pb-5 border-b border-slate-100">
           <div className="flex flex-wrap items-center gap-2">

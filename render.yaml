@@ -1,0 +1,155 @@
+# Render Blueprint for Krikbuzz Live Spring Boot Microservices
+# Deploy from GitHub -> New -> Blueprint -> Select this repository.
+# Required secret in Render Dashboard: MONGODB_URI (MongoDB Atlas connection string).
+
+services:
+  - type: web
+    name: krikbuzz-auth-service
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/auth-service/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/auth/health
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: ADMIN_EMAIL
+        value: admin@krikbuzz.live
+      - key: ADMIN_PASSWORD
+        sync: false
+
+  - type: web
+    name: krikbuzz-ai-service
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/ai-service/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/ai/health
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: LLM_PROVIDER
+        value: auto
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+
+  - type: web
+    name: krikbuzz-realtime-hub
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/realtime-hub/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/realtime/health
+    envVars:
+      - key: INSTANCE_ID
+        value: hub-render-1
+      - key: MONGODB_URI
+        sync: false
+      - key: REDIS_ENABLED
+        value: "false"
+      - key: REDIS_HOST
+        sync: false
+      - key: REDIS_PORT
+        value: "6379"
+      - key: REDIS_PASSWORD
+        sync: false
+      - key: REDIS_SSL
+        value: "false"
+
+  - type: web
+    name: krikbuzz-match-service
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/match-service/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/matches/health
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: REDIS_ENABLED
+        value: "false"
+      - key: SIMULATOR_ENABLED
+        value: "true"
+      - key: SIMULATOR_INTERVAL_MS
+        value: "2500"
+      - key: AI_SERVICE_URL
+        fromService:
+          type: web
+          name: krikbuzz-ai-service
+          property: url
+      - key: REALTIME_HUB_HTTP_URL
+        fromService:
+          type: web
+          name: krikbuzz-realtime-hub
+          property: url
+
+  - type: web
+    name: krikbuzz-engagement-service
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/engagement-service/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/engagement/health
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: REDIS_ENABLED
+        value: "false"
+      - key: AI_SERVICE_URL
+        fromService:
+          type: web
+          name: krikbuzz-ai-service
+          property: url
+      - key: REALTIME_HUB_HTTP_URL
+        fromService:
+          type: web
+          name: krikbuzz-realtime-hub
+          property: url
+
+  - type: web
+    name: krikbuzz-api-gateway
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/api-gateway/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: JWT_SECRET
+        sync: false
+      - key: AUTH_SERVICE_URL
+        fromService:
+          type: web
+          name: krikbuzz-auth-service
+          property: url
+      - key: MATCH_SERVICE_URL
+        fromService:
+          type: web
+          name: krikbuzz-match-service
+          property: url
+      - key: ENGAGEMENT_SERVICE_URL
+        fromService:
+          type: web
+          name: krikbuzz-engagement-service
+          property: url
+      - key: AI_SERVICE_URL
+        fromService:
+          type: web
+          name: krikbuzz-ai-service
+          property: url
+      - key: REALTIME_HUB_HTTP_URL
+        fromService:
+          type: web
+          name: krikbuzz-realtime-hub
+          property: url
+      - key: REALTIME_HUB_WS_URL
+        value: wss://krikbuzz-realtime-hub.onrender.com

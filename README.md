@@ -92,3 +92,27 @@ npm run dev
 | `POST /api/matches/:id/simulate` | Admin | `401` anon, `403` fan, `201` admin |
 
 For deep-dive engineering walkthrough notes (reconnect replay, anti-hallucination guardrails, and 100k-fan bottlenecks), see [ARCHITECTURE.md](./ARCHITECTURE.md).
+
+## Production Deployment (GitHub + Render + Vercel)
+
+### 1. Push to GitHub
+```bash
+git remote add origin https://github.com/<your-username>/krikbuzz-live.git
+git push -u origin main
+```
+
+### 2. Deploy Backend on Render
+1. Create a free **MongoDB Atlas** cluster and copy your `MONGODB_URI`.
+2. In Render Dashboard → **New +** → **Blueprint** → select your GitHub repo (uses `render.yaml`).
+3. Fill in the prompted secrets (`MONGODB_URI`, identical `JWT_SECRET` across services, `ADMIN_PASSWORD`, and optional `GEMINI_API_KEY` / `GROQ_API_KEY` / `OPENROUTER_API_KEY`).
+4. Note your deployed `krikbuzz-api-gateway` URL (e.g., `https://krikbuzz-api-gateway.onrender.com`) and verify `GET /api/health` returns `{ "status": "ok" }`.
+   - Note: In `render.yaml`, `REALTIME_HUB_WS_URL` defaults to `wss://krikbuzz-realtime-hub.onrender.com` — update it if Render assigns a suffixed hostname.
+   - To enable Redis Pub/Sub on Render, attach a Redis / Upstash instance and set `REDIS_ENABLED=true`, `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`, `REDIS_SSL=true`.
+
+### 3. Deploy Frontend on Vercel
+1. In Vercel Dashboard → **Add New Project** → import your GitHub repo.
+2. Set **Root Directory** to `frontend` (uses `frontend/vercel.json` for SPA rewrites & PWA headers).
+3. Add Environment Variables:
+   - `VITE_API_BASE_URL=https://<your-krikbuzz-api-gateway>.onrender.com`
+   - `VITE_WS_BASE_URL=wss://<your-krikbuzz-api-gateway>.onrender.com` *(optional — auto-derived from `VITE_API_BASE_URL` if omitted)*
+4. Deploy and open the Vercel URL in an **incognito window** to verify!

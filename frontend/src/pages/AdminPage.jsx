@@ -11,7 +11,6 @@ import {
   useGetAdminAuditQuery,
   useSimulateMatchBallMutation,
 } from "../context/apiSlice";
-import { PageHeaderBanner } from "../component/PageHeaderBanner";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "../component/Card";
 import { Badge } from "../component/Badge";
 import { Button } from "../component/Button";
@@ -73,27 +72,28 @@ export function AdminPage() {
   const services = healthData?.services || {};
 
   return (
-    <div className="space-y-5">
-      <PageHeaderBanner
-        icon={ShieldAlert}
-        iconColor="text-orange-600"
-        title="Admin Control Centre"
-        subtitle="Microservices health, live ball simulation, WebSocket telemetry, AI provider status & audit logs."
-        right={
-          <Button
-            size="sm"
-            variant="outline"
-            className="bg-white"
-            onClick={() => {
-              refetchHealth();
-              refetchRt();
-              refetchAudit();
-            }}
-          >
-            <RefreshCw className="h-3.5 w-3.5" /> Refresh Telemetry
-          </Button>
-        }
-      />
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="font-display text-2xl font-extrabold text-royal-900 sm:text-3xl">
+            Admin Control Centre
+          </h1>
+          <p className="text-sm text-slate-500">
+            Microservices health, live ball simulation, WebSocket telemetry, AI provider status & audit logs.
+          </p>
+        </div>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => {
+            refetchHealth();
+            refetchRt();
+            refetchAudit();
+          }}
+        >
+          <RefreshCw className="h-3.5 w-3.5" /> Refresh Telemetry
+        </Button>
+      </div>
 
       {/* Match Simulation Control */}
       <Card className="border-orange-200 bg-orange-50/50">
