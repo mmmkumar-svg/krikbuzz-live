@@ -1,12 +1,15 @@
 import React from "react";
+import { LiveMatchBanner } from "./LiveMatchBanner";
 
 /**
  * Light-theme stadium floodlight & sky-emerald wave header banner
- * matching the Krikbuzz Live visual design across all pages.
+ * paired with the live match stadium strip across all inner pages.
  */
 export function PageHeaderBanner({ icon: Icon, iconColor = "text-emeraldBrand-600", title, subtitle, right }) {
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white px-5 py-4 shadow-card sm:px-6">
+    <div className="space-y-4">
+      <LiveMatchBanner />
+      <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white px-5 py-4 shadow-card sm:px-6">
       {/* Subtle sky-blue to emerald stadium wave in top-right */}
       <svg
         aria-hidden="true"
@@ -65,6 +68,7 @@ export function PageHeaderBanner({ icon: Icon, iconColor = "text-emeraldBrand-60
         </div>
         {right && <div className="relative z-10">{right}</div>}
       </div>
+    </div>
     </div>
   );
 }

@@ -29,20 +29,25 @@ public class PredictionScoringService {
     private final StringRedisTemplate redisTemplate;
     private final ObjectMapper objectMapper;
     private final boolean redisEnabled;
-    private final org.springframework.web.client.RestClient hubRestClient;
+    private final List<org.springframework.web.client.RestClient> hubRestClients;
 
     public PredictionScoringService(
             MongoTemplate mongoTemplate,
             StringRedisTemplate redisTemplate,
             ObjectMapper objectMapper,
             @Value("${krikbuzz.redis.enabled:true}") boolean redisEnabled,
-            @Value("${krikbuzz.services.realtime-http:http://localhost:8085}") String hubUrl
+            @Value("${krikbuzz.services.realtime-http-urls:${REALTIME_HUB_HTTP_URLS:${krikbuzz.services.realtime-http:http://localhost:8085}}}") String hubUrls
     ) {
         this.mongoTemplate = mongoTemplate;
         this.redisTemplate = redisTemplate;
         this.objectMapper = objectMapper;
         this.redisEnabled = redisEnabled;
-        this.hubRestClient = org.springframework.web.client.RestClient.builder().baseUrl(hubUrl).build();
+        this.hubRestClients = Arrays.stream(hubUrls.split(","))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .distinct()
+                .map(u -> org.springframework.web.client.RestClient.builder().baseUrl(u).build())
+                .toList();
     }
 
     /**
@@ -237,15 +242,17 @@ public class PredictionScoringService {
                 log.debug("Redis publish fallback to HTTP bridge: {}", ex.getMessage());
             }
         }
-        try {
-            hubRestClient.post()
-                    .uri("/internal/realtime/publish")
-                    .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
-                    .body(json)
-                    .retrieve()
-                    .toBodilessEntity();
-        } catch (Exception ex) {
-            log.debug("Direct realtime-hub bridge unavailable: {}", ex.getMessage());
+        for (var client : hubRestClients) {
+            try {
+                client.post()
+                        .uri("/internal/realtime/publish")
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .body(json)
+                        .retrieve()
+                        .toBodilessEntity();
+            } catch (Exception ex) {
+                log.debug("Direct realtime-hub bridge unavailable: {}", ex.getMessage());
+            }
         }
     }
 

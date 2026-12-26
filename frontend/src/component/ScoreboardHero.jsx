@@ -28,9 +28,8 @@ export function ScoreboardHero({ match, scoreboard, onReconnect }) {
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant={scoreboard.matchComplete ? "royal" : "emerald"}>
               <span
-                className={`h-2 w-2 rounded-full ${
-                  scoreboard.matchComplete ? "bg-royal-600" : "bg-emeraldBrand-600 animate-pulse-dot"
-                }`}
+                className={`h-2 w-2 rounded-full ${scoreboard.matchComplete ? "bg-royal-600" : "bg-emeraldBrand-600 animate-pulse-dot"
+                  }`}
               />
               {scoreboard.matchComplete ? "RESULT" : `LIVE · INN ${scoreboard.innings}`}
             </Badge>
@@ -48,13 +47,13 @@ export function ScoreboardHero({ match, scoreboard, onReconnect }) {
               </span>
             )}
             <span className="rounded-lg bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-700 tabular-nums">
-              seq #{lastSeq}
+              Ball #{lastSeq}
             </span>
             {onReconnect && (
               <button
                 type="button"
                 onClick={onReconnect}
-                title="Test WebSocket reconnect & replay from last seq"
+                title="Sync missed deliveries"
                 className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-600 hover:border-emeraldBrand-600 hover:text-emeraldBrand-700"
               >
                 <RefreshCw className={`h-3 w-3 ${wsStatus === "reconnecting" ? "animate-spin" : ""}`} />

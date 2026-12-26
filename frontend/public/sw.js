@@ -31,8 +31,16 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
 
-  // Skip WebSocket & non-HTTP
-  if (!url.protocol.startsWith("http") || url.pathname.startsWith("/ws")) return;
+  // Skip WebSocket, non-HTTP, and Vite dev/HMR module requests
+  if (
+    !url.protocol.startsWith("http") ||
+    url.pathname.startsWith("/ws") ||
+    url.pathname.startsWith("/@") ||
+    url.pathname.startsWith("/src/") ||
+    url.pathname.startsWith("/node_modules/")
+  ) {
+    return;
+  }
 
   // Network-first with offline cache fallback for scorecard & matches API
   if (
@@ -49,31 +57,45 @@ self.addEventListener("fetch", (event) => {
           }
           return response;
         })
-        .catch(() => caches.match(request))
+        .catch(async () => {
+          const cached = await caches.match(request);
+          return (
+            cached ||
+            new Response(JSON.stringify({ offline: true, error: "OFFLINE" }), {
+              status: 503,
+              headers: { "Content-Type": "application/json" },
+            })
+          );
+        })
     );
     return;
   }
+
+  // Skip other /api/* requests so auth/realtime errors pass straight through
+  if (url.pathname.startsWith("/api/")) return;
 
   // SPA navigation fallback
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request).catch(() => caches.match("/index.html"))
+      fetch(request).catch(async () => (await caches.match("/index.html")) || Response.error())
     );
     return;
   }
 
-  // Cache-first for static assets
+  // Cache-first for static assets (always return a valid Response)
   event.respondWith(
     caches.match(request).then(
       (cached) =>
         cached ||
-        fetch(request).then((response) => {
-          if (response.ok && url.origin === self.location.origin) {
-            const copy = response.clone();
-            caches.open(STATIC_CACHE).then((cache) => cache.put(request, copy));
-          }
-          return response;
-        })
+        fetch(request)
+          .then((response) => {
+            if (response.ok && url.origin === self.location.origin) {
+              const copy = response.clone();
+              caches.open(STATIC_CACHE).then((cache) => cache.put(request, copy));
+            }
+            return response;
+          })
+          .catch(() => new Response("", { status: 504 }))
     )
   );
 });

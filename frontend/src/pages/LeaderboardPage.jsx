@@ -40,7 +40,7 @@ export function LeaderboardPage() {
         icon={Trophy}
         iconColor="text-amber-500"
         title="Live Leaderboard"
-        subtitle="Updated live over WebSocket the instant each over is scored."
+        subtitle="Updated live the instant each over is completed."
         right={
           <Badge variant="default" className="bg-white px-3 py-1.5 text-xs font-bold text-slate-700 shadow-xs">
             <Users className="h-3.5 w-3.5 text-royal-700" /> {leaderboard.length} predictors ranked
@@ -126,6 +126,52 @@ export function LeaderboardPage() {
           </div>
         </Card>
       </div>
+
+      {/* Top 3 Podium (Gold / Silver / Bronze) */}
+      {leaderboard.length > 0 && (
+        <div className="grid gap-3.5 sm:grid-cols-3">
+          {[leaderboard[1], leaderboard[0], leaderboard[2]].map((entry, idx) => {
+            if (!entry) return <div key={`empty-${idx}`} className="hidden sm:block" />;
+            const isFirst = entry.rank === 1;
+            const isSecond = entry.rank === 2;
+            return (
+              <Card
+                key={entry.userId || entry.name}
+                className={`p-4 text-center transition-all ${
+                  isFirst
+                    ? "border-amber-300 bg-gradient-to-b from-amber-50/90 to-white shadow-md sm:-mt-2"
+                    : isSecond
+                    ? "border-blue-200 bg-gradient-to-b from-blue-50/60 to-white"
+                    : "border-orange-200 bg-gradient-to-b from-orange-50/60 to-white"
+                }`}
+              >
+                <div className="flex justify-center">
+                  <span
+                    className={`inline-flex h-8 w-8 items-center justify-center rounded-full text-xs font-extrabold ${
+                      isFirst
+                        ? "bg-amber-400 text-white"
+                        : isSecond
+                        ? "bg-royal-700 text-white"
+                        : "bg-orange-500 text-white"
+                    }`}
+                  >
+                    {isFirst ? "👑" : `#${entry.rank}`}
+                  </span>
+                </div>
+                <p className="mt-2 truncate font-display text-sm font-extrabold text-royal-900">
+                  {entry.name}
+                </p>
+                <p className="mt-1 font-display text-xl font-extrabold text-emeraldBrand-700 tabular-nums">
+                  {entry.points} pts
+                </p>
+                <p className="mt-0.5 text-[11px] font-semibold text-slate-500">
+                  {entry.exactHits || 0} exact · streak {entry.streak || 0}
+                </p>
+              </Card>
+            );
+          })}
+        </div>
+      )}
 
       {/* Standings Table Card */}
       <Card className="overflow-hidden">

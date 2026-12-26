@@ -96,7 +96,7 @@ export function ChatPage() {
       <PageHeaderBanner
         icon={MessageSquare}
         title="Fan Community Chat"
-        subtitle="Live stadium banter protected by AI toxicity moderation (HTTP 422) & 5 msgs / 10s rate limit."
+        subtitle="Live stadium banter with AI safety moderation and spam protection."
       />
 
       {/* Compact Live Score + Moderation Strip */}
@@ -316,6 +316,19 @@ export function ChatPage() {
                 </div>
               ))}
               {leaderboard.length === 0 && <p className="text-slate-400">Standings populate as overs finish.</p>}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="flex items-center gap-2 text-sm text-royal-900">
+                <ShieldCheck className="h-4 w-4 text-emeraldBrand-600" /> Chat Rules
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2 text-xs text-slate-600">
+              <p className="flex items-center gap-2"><span className="text-emeraldBrand-600 font-bold">✓</span> Keep the conversation respectful &amp; friendly.</p>
+              <p className="flex items-center gap-2"><span className="text-emeraldBrand-600 font-bold">✓</span> AI moderation keeps chat respectful and abuse-free.</p>
+              <p className="flex items-center gap-2"><span className="text-emeraldBrand-600 font-bold">✓</span> Rate limit: max 5 messages per 10 seconds.</p>
             </CardContent>
           </Card>
         </div>

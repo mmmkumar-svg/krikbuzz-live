@@ -51,7 +51,7 @@ const CAPABILITIES = [
 
 export function AskMatchPage() {
   const dispatch = useAppDispatch();
-  const { activeMatchId, activeMatch } = useAppSelector((s) => s.match);
+  const { activeMatchId, activeMatch, scoreboard } = useAppSelector((s) => s.match);
   const { history, asking, error } = useAppSelector((s) => s.ask);
   const [question, setQuestion] = useState("");
   const [listening, setListening] = useState(false);
@@ -336,7 +336,7 @@ export function AskMatchPage() {
                     </Badge>
                     {typeof item.asOfSeq === "number" && (
                       <span className="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-500 border border-slate-200">
-                        seq #{item.asOfSeq}
+                        Ball #{item.asOfSeq}
                       </span>
                     )}
                     {item.sources?.slice(0, 2).map((s) => (
@@ -380,9 +380,46 @@ export function AskMatchPage() {
 
         {history.length === 0 && (
           <Card className="border-dashed p-8 text-center text-sm text-slate-500">
-            Ask a question above or tap the microphone for hands-free voice Q&A.
+            Ask a question above or tap the microphone for hands-free voice Q&amp;A.
           </Card>
         )}
+      </div>
+
+      {/* Live Match Context & Popular Questions Strip (matching Ask the Match mockup) */}
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card className="p-5">
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Live Match Context</p>
+            <Badge variant="emerald">LIVE</Badge>
+          </div>
+          {scoreboard ? (
+            <div className="mt-3 space-y-2 text-xs text-slate-600">
+              <p className="font-display text-base font-extrabold text-royal-900 tabular-nums">
+                {scoreboard.battingTeam?.flag} {scoreboard.battingTeam?.code} {scoreboard.runs}/{scoreboard.wickets} ({scoreboard.overs} ov)
+              </p>
+              <p>Current RR: <span className="font-bold text-emeraldBrand-700">{Number(scoreboard.runRate || 0).toFixed(2)}</span> · Live data through ball #{scoreboard.lastSeq || 0}</p>
+            </div>
+          ) : (
+            <p className="mt-2 text-xs text-slate-500">Connecting to live match feed...</p>
+          )}
+        </Card>
+
+        <Card className="p-5">
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Popular Questions</p>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            {["Who is the top scorer?", "Runs needed to win?", "Who is the best bowler?", "What is the current run rate?"].map((q) => (
+              <button
+                key={q}
+                type="button"
+                onClick={() => submitQuestion(q)}
+                className="flex items-center justify-between rounded-xl border border-slate-200 bg-ivory px-3 py-2 text-left text-xs font-semibold text-royal-900 hover:border-emeraldBrand-400"
+              >
+                <span className="truncate">{q}</span>
+                <span className="text-slate-400">›</span>
+              </button>
+            ))}
+          </div>
+        </Card>
       </div>
     </div>
   );

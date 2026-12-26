@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class ModerationServiceTest {
 
     private final ModerationService service = new ModerationService(
-            new LlmAdapterService("deterministic", "", "gemini-2.0-flash", "", "llama", "", "meta")
+            new LlmAdapterService("deterministic", "", "gemini-2.0-flash")
     );
 
     @Test

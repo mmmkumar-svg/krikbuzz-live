@@ -1,8 +1,14 @@
 import { api } from "./apiController";
 
-// Registers the PWA service worker so scorecards keep working offline.
+// Registers the PWA service worker in production, and unregisters stale SWs during Vite dev so HMR never breaks.
 export function registerServiceWorker() {
   if (!("serviceWorker" in navigator)) return Promise.resolve(null);
+  if (import.meta.env.DEV) {
+    return navigator.serviceWorker
+      .getRegistrations()
+      .then((regs) => Promise.all(regs.map((r) => r.unregister())))
+      .catch(() => null);
+  }
   return navigator.serviceWorker
     .register("/sw.js")
     .then((reg) => reg)

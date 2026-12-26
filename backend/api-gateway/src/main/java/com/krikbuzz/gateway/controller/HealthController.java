@@ -1,5 +1,6 @@
 package com.krikbuzz.gateway.controller;
 
+import com.krikbuzz.gateway.loadbalancer.LoadBalancerRegistry;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,21 +14,24 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Health check endpoints for the API Gateway and all downstream microservices.
+ * Health check & Load Balancer diagnostics endpoints for the API Gateway and downstream microservices.
  */
 @RestController
 public class HealthController {
 
     private final WebClient webClient = WebClient.builder().build();
     private final Map<String, String> serviceUrls = new LinkedHashMap<>();
+    private final LoadBalancerRegistry loadBalancerRegistry;
 
     public HealthController(
+            LoadBalancerRegistry loadBalancerRegistry,
             @Value("${krikbuzz.services.auth:http://localhost:8081}") String authUrl,
             @Value("${krikbuzz.services.match:http://localhost:8082}") String matchUrl,
             @Value("${krikbuzz.services.engagement:http://localhost:8083}") String engagementUrl,
             @Value("${krikbuzz.services.ai:http://localhost:8084}") String aiUrl,
             @Value("${krikbuzz.services.realtime-http:http://localhost:8085}") String realtimeUrl
     ) {
+        this.loadBalancerRegistry = loadBalancerRegistry;
         serviceUrls.put("auth-service", authUrl + "/api/auth/health");
         serviceUrls.put("match-service", matchUrl + "/api/matches/health");
         serviceUrls.put("engagement-service", engagementUrl + "/api/engagement/health");
@@ -63,7 +67,17 @@ public class HealthController {
                 .map(map -> Map.of(
                         "status", "ok",
                         "services", map,
+                        "loadBalancer", loadBalancerRegistry.getStats(),
                         "timestamp", System.currentTimeMillis()
                 ));
+    }
+
+    @GetMapping("/api/health/lb")
+    public ResponseEntity<Map<String, Object>> loadBalancerStats() {
+        return ResponseEntity.ok(Map.of(
+                "status", "ok",
+                "pools", loadBalancerRegistry.getStats(),
+                "timestamp", System.currentTimeMillis()
+        ));
     }
 }

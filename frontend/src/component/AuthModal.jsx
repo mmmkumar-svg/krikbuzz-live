@@ -301,11 +301,6 @@ export function AuthModal() {
             </Button>
           </form>
         )}
-
-        <div className="mt-4 flex items-center gap-2 rounded-xl bg-emeraldBrand-50/70 px-3 py-2 text-[11px] text-emeraldBrand-800">
-          <ShieldCheck className="h-4 w-4 shrink-0 text-emeraldBrand-600" />
-          <span>Validated with Zod + React Hook Form. Secured with BCrypt & JWT.</span>
-        </div>
       </div>
     </div>
   );

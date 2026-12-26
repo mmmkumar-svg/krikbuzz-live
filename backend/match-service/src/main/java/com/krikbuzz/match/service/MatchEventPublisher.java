@@ -11,10 +11,13 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
+import java.util.Arrays;
+import java.util.List;
+
 /**
  * Publishes domain events to Redis Pub/Sub after MongoDB commit (commit-before-publish).
  * When redisEnabled=false (bare single-machine dev without Redis), bridges directly
- * to realtime-hub's /internal/realtime/publish endpoint so WebSockets still fan out in <50ms.
+ * to all configured realtime-hub /internal/realtime/publish endpoints so WebSockets fan out across every hub in <50ms.
  */
 @Service
 public class MatchEventPublisher {
@@ -23,18 +26,23 @@ public class MatchEventPublisher {
     private final StringRedisTemplate redisTemplate;
     private final ObjectMapper objectMapper;
     private final boolean redisEnabled;
-    private final RestClient hubRestClient;
+    private final List<RestClient> hubRestClients;
 
     public MatchEventPublisher(
             StringRedisTemplate redisTemplate,
             ObjectMapper objectMapper,
             @Value("${krikbuzz.redis.enabled:true}") boolean redisEnabled,
-            @Value("${krikbuzz.services.realtime-http:http://localhost:8085}") String hubUrl
+            @Value("${krikbuzz.services.realtime-http-urls:${REALTIME_HUB_HTTP_URLS:${krikbuzz.services.realtime-http:http://localhost:8085}}}") String hubUrls
     ) {
         this.redisTemplate = redisTemplate;
         this.objectMapper = objectMapper;
         this.redisEnabled = redisEnabled;
-        this.hubRestClient = RestClient.builder().baseUrl(hubUrl).build();
+        this.hubRestClients = Arrays.stream(hubUrls.split(","))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .distinct()
+                .map(u -> RestClient.builder().baseUrl(u).build())
+                .toList();
     }
 
     public void publish(RealtimeEnvelope envelope) {
@@ -58,15 +66,17 @@ public class MatchEventPublisher {
                         envelope.matchId(), envelope.type(), envelope.seq(), ex.getMessage());
             }
         }
-        try {
-            hubRestClient.post()
-                    .uri("/internal/realtime/publish")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .body(json)
-                    .retrieve()
-                    .toBodilessEntity();
-        } catch (Exception ex) {
-            log.debug("Direct realtime-hub bridge unavailable: {}", ex.getMessage());
+        for (RestClient client : hubRestClients) {
+            try {
+                client.post()
+                        .uri("/internal/realtime/publish")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body(json)
+                        .retrieve()
+                        .toBodilessEntity();
+            } catch (Exception ex) {
+                log.debug("Direct realtime-hub bridge unavailable: {}", ex.getMessage());
+            }
         }
     }
 }

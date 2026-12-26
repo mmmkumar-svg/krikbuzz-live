@@ -13,3 +13,9 @@ target/
 *.log
 .DS_Store
 Thumbs.db
+
+# IDE / Scratch
+.idea/
+*.iml
+backend/.idea/
+backend/untitled/

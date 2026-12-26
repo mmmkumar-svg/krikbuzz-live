@@ -94,7 +94,7 @@ export function MatchCharts({ balls = [] }) {
               <BarChart3 className="h-4 w-4 text-emeraldBrand-600" />
               Runs Per Over (Manhattan)
             </CardTitle>
-            <CardDescription>Computed live from sequenced MongoDB deliveries</CardDescription>
+            <CardDescription>Computed live from ball-by-ball match data</CardDescription>
           </CardHeader>
           <CardContent className="h-64">
             <ResponsiveContainer width="100%" height="100%">

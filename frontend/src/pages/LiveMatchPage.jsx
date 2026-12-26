@@ -100,11 +100,10 @@ export function LiveMatchPage({ onReconnect }) {
               aria-selected={active}
               type="button"
               onClick={() => setActiveTab(t.id)}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all ${
-                active
-                  ? "bg-emeraldBrand-600 text-white shadow-sm"
-                  : "text-slate-600 hover:bg-slate-100 hover:text-royal-800"
-              }`}
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all ${active
+                ? "bg-emeraldBrand-600 text-white shadow-sm"
+                : "text-slate-600 hover:bg-slate-100 hover:text-royal-800"
+                }`}
             >
               <Icon className="h-3.5 w-3.5" />
               {t.label}

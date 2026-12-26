@@ -51,8 +51,6 @@ services:
       MONGODB_URI: mongodb://mongo:27017/krikbuzz
       LLM_PROVIDER: ${LLM_PROVIDER:-auto}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-      GROQ_API_KEY: ${GROQ_API_KEY:-}
-      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
     depends_on:
       mongo:
         condition: service_healthy
@@ -161,6 +159,8 @@ services:
       AI_SERVICE_URL: http://ai-service:8084
       REALTIME_HUB_HTTP_URL: http://realtime-hub-1:8085
       REALTIME_HUB_WS_URL: ws://realtime-hub-1:8085
+      REALTIME_HUB_HTTP_URLS: http://realtime-hub-1:8085,http://realtime-hub-2:8086
+      REALTIME_HUB_WS_URLS: ws://realtime-hub-1:8085,ws://realtime-hub-2:8086
     ports:
       - "8080:8080"
     depends_on:

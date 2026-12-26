@@ -104,7 +104,7 @@ git push -u origin main
 ### 2. Deploy Backend on Render
 1. Create a free **MongoDB Atlas** cluster and copy your `MONGODB_URI`.
 2. In Render Dashboard → **New +** → **Blueprint** → select your GitHub repo (uses `render.yaml`).
-3. Fill in the prompted secrets (`MONGODB_URI`, identical `JWT_SECRET` across services, `ADMIN_PASSWORD`, and optional `GEMINI_API_KEY` / `GROQ_API_KEY` / `OPENROUTER_API_KEY`).
+3. Fill in the prompted secrets (`MONGODB_URI`, identical `JWT_SECRET` across services, `ADMIN_PASSWORD`, and optional `GEMINI_API_KEY`).
 4. Note your deployed `krikbuzz-api-gateway` URL (e.g., `https://krikbuzz-api-gateway.onrender.com`) and verify `GET /api/health` returns `{ "status": "ok" }`.
    - Note: In `render.yaml`, `REALTIME_HUB_WS_URL` defaults to `wss://krikbuzz-realtime-hub.onrender.com` — update it if Render assigns a suffixed hostname.
    - To enable Redis Pub/Sub on Render, attach a Redis / Upstash instance and set `REDIS_ENABLED=true`, `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`, `REDIS_SSL=true`.

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { Target, Lock, CheckCircle2, AlertCircle, Star, Clock, ArrowRight } from "lucide-react";
+import { Target, Lock, CheckCircle2, AlertCircle, Star, Clock, ArrowRight, TrendingUp } from "lucide-react";
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
 import { useAppDispatch, useAppSelector } from "../context/AppContext";
 import { openAuthModal } from "../context/authSlice";
 import {
@@ -77,6 +78,22 @@ export function PredictionsPage() {
       ? `${Math.round(((myStats.exactHits || 0) / myStats.totalPredictions) * 100)}%`
       : "—";
 
+  // Live chase momentum derived strictly from real scoreboard numbers
+  const batCode = scoreboard?.battingTeam?.code || "IND";
+  const bowlCode = scoreboard?.bowlingTeam?.code || "AUS";
+  const crr = Number(scoreboard?.runRate || 0);
+  const rrr = Number(scoreboard?.requiredRunRate || 0);
+  const wkts = Number(scoreboard?.wickets || 0);
+  const batProb = scoreboard?.innings === 2 && rrr > 0
+    ? Math.min(92, Math.max(8, Math.round(55 + (crr - rrr) * 8 - wkts * 2.5)))
+    : Math.min(85, Math.max(15, Math.round(52 + (crr - 7.5) * 4 - wkts * 3)));
+  const bowlProb = 100 - batProb;
+  const projectedTotal = crr > 0 ? Math.round(crr * (openWindow?.maxOvers || 20)) : 0;
+  const momentumData = [
+    { name: batCode, value: batProb, color: "#15803D" },
+    { name: bowlCode, value: bowlProb, color: "#1E40AF" },
+  ];
+
   return (
     <div className="space-y-5">
       <PageHeaderBanner
@@ -84,6 +101,67 @@ export function PredictionsPage() {
         title="Over Predictions"
         subtitle="Predict the exact runs bucket before the next over starts. Locked server-side on ball 1!"
       />
+
+      {/* Live Match Outcome & Momentum Donut (computed from live scoreboard) */}
+      {scoreboard && (
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Card className="p-5 flex items-center justify-between gap-4">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Live Win Momentum</p>
+              <div className="mt-2 flex items-baseline gap-4">
+                <div>
+                  <span className="text-xs font-semibold text-slate-500">{batCode}</span>
+                  <p className="font-display text-2xl font-extrabold text-emeraldBrand-700 tabular-nums">{batProb}%</p>
+                </div>
+                <div>
+                  <span className="text-xs font-semibold text-slate-500">{bowlCode}</span>
+                  <p className="font-display text-2xl font-extrabold text-royal-800 tabular-nums">{bowlProb}%</p>
+                </div>
+              </div>
+              <p className="mt-2 text-xs text-slate-500">
+                Computed live from CRR, RRR &amp; wickets in hand.
+              </p>
+            </div>
+            <div className="h-28 w-28 shrink-0">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie data={momentumData} dataKey="value" innerRadius={30} outerRadius={48} paddingAngle={3}>
+                    {momentumData.map((entry) => (
+                      <Cell key={entry.name} fill={entry.color} />
+                    ))}
+                  </Pie>
+                  <Tooltip formatter={(val) => `${val}%`} />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+          </Card>
+
+          <Card className="p-5 flex flex-col justify-between">
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Match Outlook</p>
+              <TrendingUp className="h-4 w-4 text-emeraldBrand-600" />
+            </div>
+            <div className="mt-3 grid grid-cols-3 gap-3 text-center">
+              <div className="rounded-xl bg-ivory p-2.5">
+                <p className="text-[11px] font-semibold text-slate-500">Current RR</p>
+                <p className="font-display text-lg font-extrabold text-royal-900 tabular-nums">{crr.toFixed(2)}</p>
+              </div>
+              <div className="rounded-xl bg-ivory p-2.5">
+                <p className="text-[11px] font-semibold text-slate-500">Required RR</p>
+                <p className="font-display text-lg font-extrabold text-amber-600 tabular-nums">
+                  {rrr > 0 ? rrr.toFixed(2) : "—"}
+                </p>
+              </div>
+              <div className="rounded-xl bg-ivory p-2.5">
+                <p className="text-[11px] font-semibold text-slate-500">Projected</p>
+                <p className="font-display text-lg font-extrabold text-emeraldBrand-700 tabular-nums">
+                  {projectedTotal > 0 ? projectedTotal : "—"}
+                </p>
+              </div>
+            </div>
+          </Card>
+        </div>
+      )}
 
       {/* Main Predictor Card */}
       <Card className="p-5 sm:p-6 space-y-5">

@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
  * Multi-layer AI chat moderation pipeline:
  *  Layer 1: Unicode NFKC normalization, zero-width stripping, leetspeak decoding, de-spacing.
  *  Layer 2: High-precision English + Hinglish abuse, slur, threat, harassment & spam rules.
- *  Layer 3: Optional LLM safety classifier (Gemini/Groq/OpenRouter) when API key is configured.
+ *  Layer 3: Optional LLM safety classifier (Gemini) when API key is configured.
  * Fails closed on detected abuse -> engagement-service returns HTTP 422.
  */
 @Service
