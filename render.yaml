@@ -77,15 +77,9 @@ services:
       - key: SIMULATOR_INTERVAL_MS
         value: "2500"
       - key: AI_SERVICE_URL
-        fromService:
-          type: web
-          name: krikbuzz-ai-service
-          property: url
+        value: https://krikbuzz-ai-service.onrender.com
       - key: REALTIME_HUB_HTTP_URL
-        fromService:
-          type: web
-          name: krikbuzz-realtime-hub
-          property: url
+        value: https://krikbuzz-realtime-hub.onrender.com
 
   - type: web
     name: krikbuzz-engagement-service
@@ -102,15 +96,9 @@ services:
       - key: REDIS_ENABLED
         value: "false"
       - key: AI_SERVICE_URL
-        fromService:
-          type: web
-          name: krikbuzz-ai-service
-          property: url
+        value: https://krikbuzz-ai-service.onrender.com
       - key: REALTIME_HUB_HTTP_URL
-        fromService:
-          type: web
-          name: krikbuzz-realtime-hub
-          property: url
+        value: https://krikbuzz-realtime-hub.onrender.com
 
   - type: web
     name: krikbuzz-api-gateway
@@ -123,29 +111,14 @@ services:
       - key: JWT_SECRET
         sync: false
       - key: AUTH_SERVICE_URL
-        fromService:
-          type: web
-          name: krikbuzz-auth-service
-          property: url
+        value: https://krikbuzz-auth-service.onrender.com
       - key: MATCH_SERVICE_URL
-        fromService:
-          type: web
-          name: krikbuzz-match-service
-          property: url
+        value: https://krikbuzz-match-service.onrender.com
       - key: ENGAGEMENT_SERVICE_URL
-        fromService:
-          type: web
-          name: krikbuzz-engagement-service
-          property: url
+        value: https://krikbuzz-engagement-service.onrender.com
       - key: AI_SERVICE_URL
-        fromService:
-          type: web
-          name: krikbuzz-ai-service
-          property: url
+        value: https://krikbuzz-ai-service.onrender.com
       - key: REALTIME_HUB_HTTP_URL
-        fromService:
-          type: web
-          name: krikbuzz-realtime-hub
-          property: url
+        value: https://krikbuzz-realtime-hub.onrender.com
       - key: REALTIME_HUB_WS_URL
         value: wss://krikbuzz-realtime-hub.onrender.com
